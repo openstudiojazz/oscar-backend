@@ -15,8 +15,20 @@ See `../AUDIO_PITCH_TEMPO_RESEARCH_AND_PLAN.md` for the full research and ration
 ## API
 
 - `GET /health` → `{"status":"ok"}`
-- `GET /` → service info + which engines are available
-- `POST /render` (multipart form):
+- `GET /` → service info + which engines are available + `stems_available`
+- `POST /render` (multipart form) → synchronous single-pass render (no stems), returns the file
+- `POST /jobs` (multipart form) → async render; supports the **stems** tier; returns `{id, status}`
+- `GET /jobs/{id}` → `{status, stage, error}` (status: queued/processing/done/error)
+- `GET /jobs/{id}/result` → the rendered file once `done`
+
+### Stems tier ("best quality")
+Set `stems=true` on `POST /jobs`. The backend separates the track with Demucs
+(via Replicate), time-stretches **all** stems and pitch-shifts only the melodic
+ones (bass/vocals/other — drums stay un-pitched unless `pitch_drums=true`), then
+remixes. Requires `REPLICATE_API_TOKEN` in the environment; otherwise the tier is
+disabled and `stems_available` is `false`.
+
+### `POST /render` / `POST /jobs` form fields
 
 | field | type | default | range |
 |---|---|---|---|
