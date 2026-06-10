@@ -1,0 +1,17 @@
+# Render Blueprint for the Oscar backend.
+# Can be deployed by connecting this repo as a Blueprint in the Render dashboard,
+# or created via the Render API (which is how it was first deployed).
+services:
+  - type: web
+    name: oscar-backend
+    runtime: docker
+    plan: starter            # 0.5 CPU / 512MB; bump to standard for heavier renders
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: OSCAR_ALLOWED_ORIGINS
+        sync: false          # set to your Vercel URL(s), comma-separated, in the dashboard
+      - key: OSCAR_MAX_UPLOAD_MB
+        value: "60"
